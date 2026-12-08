@@ -1,1 +1,2 @@
-﻿Console.WriteLine("Hello, World!");
+﻿using Microsoft.EntityFrameworkCore;
+Console.WriteLine("Hello, World!");
