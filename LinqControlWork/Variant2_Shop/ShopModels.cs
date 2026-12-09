@@ -50,15 +50,11 @@ public class OrderItem
 
 public class ShopContext : DbContext
 {
-    private readonly string _connectionString;
-
-    public ShopContext(string connectionString) => _connectionString = connectionString;
-
     public DbSet<Customer> Customers { get; set; } = null!;
     public DbSet<Product> Products { get; set; } = null!;
     public DbSet<Order> Orders { get; set; } = null!;
     public DbSet<OrderItem> OrderItems { get; set; } = null!;
 
     protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
-        => optionsBuilder.UseNpgsql(_connectionString);
+        => optionsBuilder.UseNpgsql("Host=localhost;Port=5432;Database=Variant2_Shop;Username=postgres;Password=1234;");
 }

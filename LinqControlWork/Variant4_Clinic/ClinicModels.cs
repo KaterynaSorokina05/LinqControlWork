@@ -39,14 +39,10 @@ public class Appointment
 
 public class ClinicContext : DbContext
 {
-    private readonly string _connectionString;
-
-    public ClinicContext(string connectionString) => _connectionString = connectionString;
-
     public DbSet<Doctor> Doctors { get; set; } = null!;
     public DbSet<Patient> Patients { get; set; } = null!;
     public DbSet<Appointment> Appointments { get; set; } = null!;
 
     protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
-        => optionsBuilder.UseNpgsql(_connectionString);
+        => optionsBuilder.UseNpgsql("Host=localhost;Port=5432;Database=Variant4_Clinic;Username=postgres;Password=1234;");
 }

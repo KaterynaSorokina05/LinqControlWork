@@ -42,14 +42,10 @@ public class Loan
 
 public class LibraryContext : DbContext
 {
-    private readonly string _connectionString;
-
-    public LibraryContext(string connectionString) => _connectionString = connectionString;
-
     public DbSet<Author> Authors { get; set; } = null!;
     public DbSet<Book> Books { get; set; } = null!;
     public DbSet<Loan> Loans { get; set; } = null!;
 
     protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
-        => optionsBuilder.UseNpgsql(_connectionString);
+        => optionsBuilder.UseNpgsql("Host=localhost;Port=5432;Database=Variant1_Library;Username=postgres;Password=1234;");
 }

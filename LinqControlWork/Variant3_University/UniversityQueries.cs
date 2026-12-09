@@ -8,5 +8,5 @@ public class UniversityQueries
 
     public UniversityQueries(UniversityContext context) => _context = context;
 
-    // Сюди додаватимеш методи Task1 ... Task8 із параметрами
+
 }

@@ -25,7 +25,7 @@ public class Course
     public ICollection<Enrollment> Enrollments { get; set; } = new List<Enrollment>();
 }
 
-[Table("enrollments")]
+[Table("enrollments")]//зарахування
 public class Enrollment
 {
     [Key, Column("id")] public int Id { get; set; }
@@ -39,14 +39,10 @@ public class Enrollment
 
 public class UniversityContext : DbContext
 {
-    private readonly string _connectionString;
-
-    public UniversityContext(string connectionString) => _connectionString = connectionString;
-
     public DbSet<Student> Students { get; set; } = null!;
     public DbSet<Course> Courses { get; set; } = null!;
     public DbSet<Enrollment> Enrollments { get; set; } = null!;
 
     protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
-        => optionsBuilder.UseNpgsql(_connectionString);
+        => optionsBuilder.UseNpgsql("Host=localhost;Port=5432;Database=Variant3_University;Username=postgres;Password=1234;");
 }
