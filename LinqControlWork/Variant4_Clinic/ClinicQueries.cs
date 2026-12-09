@@ -1,4 +1,5 @@
-﻿using Microsoft.EntityFrameworkCore;
+﻿using System.Globalization;
+using Microsoft.EntityFrameworkCore;
 
 namespace LinqControlWork.Variant4_Clinic;
 
@@ -45,6 +46,75 @@ public class ClinicQueries
             .ToDictionary(x => $"{x.Name} (ID {x.Id})", x => x.VisitsCount);
     }
 
+    //3.	Для кожного лікаря сума, середня, мінімальна та максимальна вартість прийомів.
+    public void Task3_PrintAppointmentCostStats()
+    {
+        var result = _context.Doctors
+            .Select(d => new
+            {
+                d.Name,
+                TotalCost = d.Appointments.Where(a => a.Cost != null).Sum(a => a.Cost) ?? 0m,
+                AvgCost = d.Appointments.Where(a => a.Cost != null).Average(a => a.Cost),
+                MinCost = d.Appointments.Where(a => a.Cost != null).Min(a => a.Cost),
+                MaxCost = d.Appointments.Where(a => a.Cost != null).Max(a => a.Cost)
+            })
+            .OrderBy(x => x.Name)
+            .ToList();
 
+        foreach (var x in result)
+        {
+            string avg = x.AvgCost.HasValue ? $"{x.AvgCost.Value:F2}" : "-";
+            string min = x.MinCost.HasValue ? $"{x.MinCost.Value:F2}" : "-";
+            string max = x.MaxCost.HasValue ? $"{x.MaxCost.Value:F2}" : "-";
+            Console.WriteLine($"{x.Name} | сума: {x.TotalCost:F2} | сер.: {avg} | мін.: {min} | макс.: {max}");
+        }
+    }
+
+    //4.	Один алфавітний список імен усіх лікарів і пацієнтів, сортований за прізвищем, тоді іменем, а потім по-батькові.
+
+    public List<string> Task4_GetAllNamesSorted()
+    {
+        var ukComparer = StringComparer.Create(new CultureInfo("uk-UA"), ignoreCase: true);
+
+        var doctorNames = _context.Doctors.Select(d => d.Name).ToList();
+        var patientNames = _context.Patients.Select(p => p.Name).ToList();
+
+        return doctorNames
+            .Concat(patientNames)
+            .Select(fullName => new
+            {
+                FullName = fullName,
+                Parts = fullName.Split(new[] { ' ', '.' }, StringSplitOptions.RemoveEmptyEntries)
+            })
+            .OrderBy(x => x.Parts.Length > 0 ? x.Parts[0] : "", ukComparer)
+            .ThenBy(x => x.Parts.Length > 1 ? x.Parts[1] : "", ukComparer)
+            .ThenBy(x => x.Parts.Length > 2 ? x.Parts[2] : "", ukComparer)
+            .Select(x => x.FullName)
+            .ToList();
+    }
+
+    //5	Для кожного пацієнта вивести дати його першого і останнього візитів.
+    public void Task5_PrintPatientFirstAndLastVisits()
+    {
+        var result = _context.Patients
+            .Select(p => new
+            {
+                p.Id,
+                p.Name,
+                FirstVisit = p.Appointments.Min(a => (DateTime?)a.AppointmentDate),
+                LastVisit = p.Appointments.Max(a => (DateTime?)a.AppointmentDate)
+            })
+            .OrderBy(x => x.Id)
+            .ToList();
+
+        foreach (var x in result)
+        {
+            string first = x.FirstVisit.HasValue ? $"{x.FirstVisit.Value:dd.MM.yyyy HH:mm}" : "-";
+            string last = x.LastVisit.HasValue ? $"{x.LastVisit.Value:dd.MM.yyyy HH:mm}" : "-";
+            Console.WriteLine($"#{x.Id} {x.Name} | перший: {first} | останній: {last}");
+        }
+    }
+
+    //6.	Для кожного місяця виведіть кількість прийомів і сумарну вартість. Місяці розташуйте від найприбутковішого до найменш прибуткового.
 
 }
