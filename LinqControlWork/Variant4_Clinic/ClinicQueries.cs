@@ -32,7 +32,7 @@ public class ClinicQueries
 
     // 2.	Пацієнти, народжені після 1996, з кількістю їхніх візитів. У форматі словника
 
-    public Dictionary<string, int> Task2_GetPatientsAfterYearWithVisits(short year)
+    public Dictionary<string, int> Task2_GetPatientsAfterYearWithVisits()
     {
         return _context.Patients
             .Where(p => p.BirthYear > 1996)
@@ -47,7 +47,7 @@ public class ClinicQueries
     }
 
     //3.	Для кожного лікаря сума, середня, мінімальна та максимальна вартість прийомів.
-    public void Task3_PrintAppointmentCostStats()
+    public void Task3_PrintDoctorCostStats()
     {
         var result = _context.Doctors
             .Select(d => new
@@ -116,5 +116,37 @@ public class ClinicQueries
     }
 
     //6.	Для кожного місяця виведіть кількість прийомів і сумарну вартість. Місяці розташуйте від найприбутковішого до найменш прибуткового.
+    public void Task6_PrintMonthlyStats()
+    {
+        var result = _context.Appointments
+            .GroupBy(a => new { a.AppointmentDate.Year, a.AppointmentDate.Month })
+            .Select(g => new
+            {
+                g.Key.Year,
+                g.Key.Month,
+                AppointmentsCount = g.Count(),
+                TotalCost = g.Sum(a => a.Cost) ?? 0m
+            })
+            .OrderByDescending(x => x.TotalCost)
+            .ToList();
 
-}
+        foreach (var x in result)
+        {
+            Console.WriteLine($"{x.Year}-{x.Month:D2} | прийомів: {x.AppointmentsCount} | сума: {x.TotalCost:F2} грн");
+        }
+    }
+
+    //7 7.	Пацієнти, які були і у терапевта, і у хірурга, але не були в офтальмолога.
+    public List<Patient> Task7_GetPatientsBySpecialties()
+    {
+        return _context.Patients
+            .Where(p => p.Appointments.Any(a => a.Doctor.Specialty == "терапевт")
+                     && p.Appointments.Any(a => a.Doctor.Specialty == "хірург")
+                     && !p.Appointments.Any(a => a.Doctor.Specialty == "офтальмолог"))
+            .OrderBy(p => p.Name)
+            .ToList();
+    }
+
+    //8.
+
+    }
